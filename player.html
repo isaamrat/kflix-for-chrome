@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KFlix Player</title>
+  <link rel="stylesheet" href="player.css" />
+</head>
+
+<body>
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+      <div class="text">
+        <span class="brand">KFlix</span>
+        <span class="by">Developed By MKK Samrat</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="app">
+    <!-- Full-bleed video as background layer -->
+    <div id="videoLayer">
+      <video id="video" playsinline></video>
+
+      <!-- Big overlay next/prev buttons -->
+      <button id="bigPrev" class="round glass" title="Previous (J)">
+        <svg viewBox="0 0 24 24">
+          <path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+        </svg>
+      </button>
+      <button id="bigNext" class="round glass" title="Next (L)">
+        <svg viewBox="0 0 24 24">
+          <path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L12.17 12z" />
+        </svg>
+      </button>
+
+      <!-- Center OSD -->
+      <div id="osd" class="hidden"></div>
+    </div>
+
+    <!-- Overlays -->
+    <header id="kf-header" class="glass">
+      <div id="kf-logo" aria-label="KFlix">
+        <svg id="logoIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 5v14l11-7z" />
+        </svg>
+        <span>KFlix</span>
+      </div>
+      <input id="search" type="search" placeholder="Search in playlist ex: e02" />
+      <div id="continueWrap" class="hidden">
+        <button id="btnContinue" class="pill glass">Continue Watching</button>
+      </div>
+    </header>
+
+    <!-- Playlist overlay -->
+    <aside id="sidebar" class="glass">
+      <ul id="list"></ul>
+    </aside>
+
+    <!-- Controls overlay -->
+    <div id="controls" class="glass visible">
+      <button id="ctlPlay" class="round glass" title="Play/Pause (k/space)">
+        <svg id="iconPlay" viewBox="0 0 24 24">
+          <path d="M8 5v14l11-7z"></path>
+        </svg>
+        <svg id="iconPause" viewBox="0 0 24 24">
+          <path d="M6 5h4v14H6zm8 0h4v14h-4z"></path>
+        </svg>
+      </button>
+
+      <div id="progressWrap">
+        <div id="preview" class="hidden">
+          <canvas id="previewCanvas" width="320" height="180"></canvas>
+          <div id="previewTime">0:00</div>
+        </div>
+        <input id="progress" type="range" min="0" max="1000" value="0" step="1" />
+        <div id="time"><span id="cur">0:00</span> / <span id="dur">0:00</span></div>
+      </div>
+
+      <div id="rightControls">
+        <div class="volGroup">
+          <button id="ctlMute" class="round glass" title="Mute (m)">
+            <svg id="iconVol" viewBox="0 0 24 24">
+              <path d="M5 9v6h4l5 5V4L9 9H5z"></path>
+            </svg>
+          </button>
+          <div class="volWrap">
+            <input id="volume" type="range" min="0" max="1" step="0.05" value="1" />
+          </div>
+        </div>
+        <button id="rateBtn" class="round glass" title="Speed">1x</button>
+        <button id="btnPiP" class="round glass" title="Picture in Picture (p)">
+          <!-- Proper PiP icon: window outline + inset -->
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 5h18v14H3z" fill="none" stroke="currentColor" stroke-width="2" />
+            <rect x="12" y="11" width="8" height="6" fill="currentColor" rx="1" />
+          </svg>
+        </button>
+        <button id="btnFull" class="round glass" title="Fullscreen (f)">
+          <!-- <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm0-4h2V7h3V5H5v5h2zm10 7h-3v2h5v-5h-2v3zm0-12h-5v2h3v3h2V5z"></path></svg> -->
+          <!-- Outline fullscreen icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+          </svg>
+
+        </button>
+        <a id="btnDownload" class="round glass link-btn" title="Download" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 19h14v2H5v-2zm7-16h-2v10H7l5 5 5-5h-3V3z" />
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- Title above controls, full width -->
+    <div id="titleWrap" class="glass">
+      <div id="currentTitle" class="multiline-ellipsis" title="Hover to see tips"></div>
+      <!-- <div id="hint">
+          If a video fails to play (e.g., unsupported codec), use “Download” to get the file and play it externally.
+        </div> -->
+    </div>
+  </div>
+
+  <template id="tplItem">
+    <li class="item">
+      <div class="thumb">
+        <div class="ph">
+  <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="#ffffff" d="M8 5v14l11-7z"></path></svg>
+</div>
+        <div class="watched" title="Watched">✔</div>
+      </div>
+      <div class="meta">
+        <div class="title multiline-ellipsis"></div>
+      </div>
+    </li>
+  </template>
+
+  <script src="player.js"></script>
+</body>
+
+</html>
